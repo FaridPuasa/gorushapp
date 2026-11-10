@@ -674,6 +674,11 @@ export default function Order() {
               {t('order.cbslExtraChargesNotice')}
             </InfoNotice>
           )}
+          {product === 'Cross Border Service Limbang' && details.shipmentMethod === 'Self Collect' && (
+            <InfoNotice icon="⚠️" title={t('order.cbslExtraChargesNoticeTitle')}>
+              {t('order.cbslExtraChargesNoticeSelfCollect')}
+            </InfoNotice>
+          )}
 
           <AnimatedPressable
             scaleTo={1.03}

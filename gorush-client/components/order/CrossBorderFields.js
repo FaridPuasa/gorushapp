@@ -56,6 +56,11 @@ export default function CrossBorderFields({
           {t('order.cbslExtraChargesNotice')}
         </InfoNotice>
       )}
+      {values.shipmentMethod === 'Self Collect' && (
+        <InfoNotice icon="⚠️" title={t('order.cbslExtraChargesNoticeTitle')}>
+          {t('order.cbslExtraChargesNoticeSelfCollect')}
+        </InfoNotice>
+      )}
 
       <Field label={t('order.originalTrackingNo')} required error={errors.parcelTrackingNum} hint={t('order.originalTrackingNoHint')} fieldKey="parcelTrackingNum" registerRef={registerFieldRef}>
         <TextInput style={inputStyle('parcelTrackingNum')} value={values.parcelTrackingNum} onChangeText={(v) => onChange('parcelTrackingNum', v)} {...focusHandlers('parcelTrackingNum')} />

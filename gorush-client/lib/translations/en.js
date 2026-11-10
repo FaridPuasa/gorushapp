@@ -437,6 +437,7 @@ export default {
     selfCollect: 'Self Collect',
     cbslExtraChargesNoticeTitle: 'Additional charges may apply',
     cbslExtraChargesNotice: 'The charge selected below is for delivery only. A handling charge will also apply, and a duty charge will apply if any item is subject to customs duty. These will be confirmed separately and are not included in the total shown.',
+    cbslExtraChargesNoticeSelfCollect: 'A handling charge will apply, and a duty charge will apply if any item is subject to customs duty. These will be confirmed separately with you.',
     originalTrackingNo: 'Original Tracking No.',
     originalTrackingNoHint: 'Tracking number provided by the courier',
     courier: 'Courier',
