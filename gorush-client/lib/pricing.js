@@ -20,10 +20,17 @@ export const DISTRICTS = ['Brunei', 'Tutong', 'Temburong', 'Belait'];
 // fixed order is what every "pick a charge code" UI (admin's own list, My Orders' filter) sorts by.
 export const CHARGE_CODE_ORDER = ['Immediate', 'Express', 'Standard', 'Self Collect', 'Drop off'];
 
-// Matches the Order schema's paymentMethod enum (gorush-server/models/Order.js) exactly.
+// `value` is the literal paymentMethod string stored on the order - kept in
+// the exact "Bank Transfer (BIBD)" form the admin portal's own dropdown uses
+// (views/updateJobDelivery.ejs in grfmxstatusupdate) so a job created here
+// and one edited manually by an admin never disagree on spelling. Used to
+// be 'Bank Transfer BIBD' (no parentheses) - fixed 2026-11-21, see
+// migration-scripts/backfill_bank_transfer_bibd_spelling.js in
+// grfmxstatusupdate for the one-off backfill of existing rows. `labelKey`
+// only controls what the customer sees, not what gets stored.
 export const PAYMENT_METHODS = [
   { value: 'Cash', labelKey: 'order.paymentCash' },
-  { value: 'Bank Transfer BIBD', labelKey: 'order.paymentBibd' },
+  { value: 'Bank Transfer (BIBD)', labelKey: 'order.paymentBibd' },
   { value: 'Bill Payment Baiduri', labelKey: 'order.paymentBaiduri' },
 ];
 

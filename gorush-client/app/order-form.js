@@ -27,7 +27,7 @@ import PaymentScreenshotUpload from '../components/PaymentScreenshotUpload';
 
 // Matches the same ".includes(...)" convention grfmxstatusupdate's admin
 // pages and gorush-client's pricing options use for these two payment
-// method values (e.g. "Bank Transfer BIBD" / "Bill Payment Baiduri").
+// method values (e.g. "Bank Transfer (BIBD)" / "Bill Payment Baiduri").
 function isBankTransferOrBillPayment(paymentMethod) {
   return !!paymentMethod && (paymentMethod.includes('Bank Transfer') || paymentMethod.includes('Bill Payment'));
 }
