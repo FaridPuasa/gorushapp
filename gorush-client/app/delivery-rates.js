@@ -26,9 +26,9 @@ const TIER_ICONS = {
 // is deliberately absent — its shared Self Collect tile is sourced from MOH specifically
 // (see displayPrice below).
 const SECTION_PRODUCT_CODES = {
-  MOH: 'pharmacymoh',
-  'JPMC/PJSC': 'pharmacyjpmc',
-  PANAGA: 'pharmacyphc',
+  'MOH (RIPAS)': 'pharmacymoh',
+  'JPMC/PJSC (Jerudong Park Medical Centre)': 'pharmacyjpmc',
+  'PHC (Panaga Health Centre)': 'pharmacyphc',
   'Local Delivery': 'localdelivery',
 };
 
@@ -62,7 +62,8 @@ function displayPrice(rules, sectionTitle, tierCode, priceEntry) {
 const RATE_SECTIONS = [
   {
     icon: '💊',
-    title: 'MOH',
+    title: 'MOH (RIPAS)',
+    tabLabel: 'MOH',
     tiers: [
       {
         code: 'Standard',
@@ -95,7 +96,8 @@ const RATE_SECTIONS = [
   },
   {
     icon: '🏥',
-    title: 'JPMC/PJSC',
+    title: 'JPMC/PJSC (Jerudong Park Medical Centre)',
+    tabLabel: 'JPMC/PJSC',
     tiers: [
       {
         code: 'Standard',
@@ -133,7 +135,8 @@ const RATE_SECTIONS = [
   },
   {
     icon: '🏨',
-    title: 'PANAGA',
+    title: 'PHC (Panaga Health Centre)',
+    tabLabel: 'PHC',
     tiers: [
       {
         code: 'Standard',
@@ -310,7 +313,7 @@ export default function DeliveryPrice() {
                 onPress={() => selectTab(section.title)}
                 scaleTo={1.05}
               >
-                <Text style={isActive ? styles.tabTextActive : styles.tabText}>{section.title}</Text>
+                <Text style={isActive ? styles.tabTextActive : styles.tabText}>{section.tabLabel || section.title}</Text>
               </AnimatedPressable>
             );
           })}
