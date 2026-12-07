@@ -88,10 +88,10 @@ app.use('/api', require('./routes/content'));
 // keep this in sync with that directory). Used below to tell a genuine route from a typo/stale
 // link, since both are otherwise indistinguishable to this catch-all.
 const KNOWN_CLIENT_ROUTES = new Set([
-  '/', '/about-us', '/admin', '/business-solutions', '/careers', '/contact-us', '/dashboard',
-  '/delivery-rates', '/edit-profile', '/get-the-app', '/jpmc-portal', '/latest-update',
-  '/local-delivery-calculator', '/login', '/my-orders', '/order-form', '/privacy-policy',
-  '/request-a-quote', '/search-jobs', '/sign-up', '/warga-emas-form',
+  '/', '/about-us', '/admin', '/careers', '/contact-us', '/dashboard', '/delivery-rates',
+  '/edit-profile', '/get-the-app', '/jpmc-portal', '/latest-update', '/local-delivery-calculator',
+  '/login', '/my-orders', '/order-form', '/privacy-policy', '/search-jobs', '/sign-up',
+  '/warga-emas-form',
 ]);
 
 // Serves the Expo Router web export's index.html for every non-API route, so client-side

@@ -24,27 +24,9 @@ export default function HeroSlideshow() {
   const styles = useMemo(() => makeStyles(scaleFont), [scaleFont]);
   const fallbackColors = FALLBACK_COLORS(colors);
 
-  // Localhost-only preview of the planned "lead with logistics/last-mile" homepage reorder
-  // (see business-solutions.js) — the real version of this is a HeroSlide row added via the
-  // admin panel, not a code change, so nothing here touches the database. __DEV__ doesn't
-  // work for this check since `expo export` always builds in production mode, even when the
-  // export is then served locally for review. Strip this block out once that content edit is
-  // made for real.
-  const isLocalPreview = typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname);
-
   useEffect(() => {
     api.get('/api/slides')
-      .then((res) => {
-        const slides = isLocalPreview
-          ? [{
-              _id: '__preview-logistics-slide',
-              headline: 'Logistics & Last-Mile Delivery, Built for Brunei Business',
-              subtext: 'From scheduled freight to e-commerce fulfillment — reliable, trackable delivery for businesses of any size.',
-              linkUrl: '/business-solutions',
-            }, ...res.data]
-          : res.data;
-        setSlides(slides);
-      })
+      .then((res) => setSlides(res.data))
       .catch(() => {});
   }, []);
 
