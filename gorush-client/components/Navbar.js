@@ -52,11 +52,26 @@ export default function Navbar() {
     { label: t('nav.getApp'), description: t('nav.getAppDesc'), href: '/get-the-app', icon: 'phone-portrait-outline' },
   ];
 
+  // Separate top-level mega menu for B2B logistics/last-mile — kept out of COMPANY_ITEMS
+  // since that one is "about Go Rush" (company info, rates, careers), while this is "what
+  // we can do for your business", with its own landing page + quote-request CTA.
+  // All 3 scroll to their own section on the one business-solutions page (via the
+  // `section` param it reads - same pattern the homepage already uses for
+  // `?section=tracking`) rather than linking to 3 separate pages with nothing to
+  // actually tell them apart.
+  const BUSINESS_ITEMS = [
+    { label: t('nav.logisticsFreight'), description: t('nav.logisticsFreightDesc'), href: '/business-solutions?section=logistics', icon: 'bus-outline' },
+    { label: t('nav.lastMileDelivery'), description: t('nav.lastMileDeliveryDesc'), href: '/business-solutions?section=last-mile', icon: 'cube-outline' },
+    { label: t('nav.ecommerceFulfillment'), description: t('nav.ecommerceFulfillmentDesc'), href: '/business-solutions?section=ecommerce', icon: 'cart-outline' },
+    { label: t('nav.requestQuote'), description: t('nav.requestQuoteDesc'), href: '/request-a-quote', icon: 'document-text-outline' },
+  ];
+
   // Same set as COMPANY_ITEMS plus Privacy Policy (previously footer-only), minus Contact
   // Us — that one gets its own bottom-nav icon instead, so Order Now can sit dead-center
   // with two items on each side.
   const INFO_ITEMS = [
     { label: t('nav.aboutUs'), href: '/about-us', icon: '🏢' },
+    { label: t('nav.businessSolutions'), href: '/business-solutions', icon: '🚛' },
     { label: t('nav.deliveryPrice'), href: '/delivery-rates', icon: '🚚' },
     { label: t('nav.calculator'), href: '/local-delivery-calculator', icon: '🧮' },
     { label: t('nav.careers'), href: '/careers', icon: '💼' },
@@ -69,7 +84,7 @@ export default function Navbar() {
     { label: t('nav.register'), href: '/sign-up', icon: '📝' },
   ];
 
-  const [openMenu, setOpenMenu] = useState(null); // 'company' | 'user' | 'settings' | null
+  const [openMenu, setOpenMenu] = useState(null); // 'business' | 'company' | 'user' | 'settings' | null
   const [infoOpen, setInfoOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [accountExpanded, setAccountExpanded] = useState(null); // 'settings' | 'user' | null
@@ -234,6 +249,15 @@ export default function Navbar() {
                 >
                   <Text style={styles.trackOrderButtonText}>{t('nav.trackOrder')}</Text>
                 </AnimatedPressable>
+
+                <CompanyMegaMenu
+                  label={t('nav.businessSolutions')}
+                  items={BUSINESS_ITEMS}
+                  isOpen={openMenu === 'business'}
+                  onToggle={() => setOpenMenu(openMenu === 'business' ? null : 'business')}
+                  onClose={closeAll}
+                  align="right"
+                />
 
                 <CompanyMegaMenu
                   label={t('nav.ourCompany')}
