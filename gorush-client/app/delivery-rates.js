@@ -26,7 +26,7 @@ const TIER_ICONS = {
 // is deliberately absent — its shared Self Collect tile is sourced from MOH specifically
 // (see displayPrice below).
 const SECTION_PRODUCT_CODES = {
-  'MOH (RIPAS)': 'pharmacymoh',
+  'MOH (RIPAS/PMMH/SSBH)': 'pharmacymoh',
   'JPMC/PJSC (Jerudong Park Medical Centre)': 'pharmacyjpmc',
   'PHC (Panaga Health Centre)': 'pharmacyphc',
   'Local Delivery': 'localdelivery',
@@ -62,7 +62,7 @@ function displayPrice(rules, sectionTitle, tierCode, priceEntry) {
 const RATE_SECTIONS = [
   {
     icon: '💊',
-    title: 'MOH (RIPAS)',
+    title: 'MOH (RIPAS/PMMH/SSBH)',
     tabLabel: 'MOH',
     tiers: [
       {

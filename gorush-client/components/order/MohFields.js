@@ -16,10 +16,10 @@ export default function MohFields({ values, onChange, errors = {}, focusedField,
   const focusHandlers = makeFocusHandlers(setFocusedField);
 
   const DISTRICT_ITEMS = [
-    { label: t('address.districtBrunei'), value: 'Brunei' },
-    { label: t('address.districtTutong'), value: 'Tutong' },
-    { label: t('address.districtTemburong'), value: 'Temburong' },
-    { label: t('address.districtBelait'), value: 'Belait' },
+    { label: t('order.mohDistrictBrunei'), value: 'Brunei' },
+    { label: t('order.mohDistrictTutong'), value: 'Tutong' },
+    { label: t('order.mohDistrictTemburong'), value: 'Temburong' },
+    { label: t('order.mohDistrictBelait'), value: 'Belait' },
   ];
   const districtLabel = DISTRICT_ITEMS.find((d) => d.value === values.appointmentDistrict)?.label || values.appointmentDistrict;
 
