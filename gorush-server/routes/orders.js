@@ -438,7 +438,9 @@ router.post('/', optionalAuth, async (req, res) => {
                 if (alertReason) {
                     await sendOrderAlert(buildOrderAlertEmail(alertReason, orderData, trackingNumber));
                 }
-                await sendWhatsAppMessage(orderData.receiverPhoneNumber, orderData.receiverName, trackingNumber, product);
+                const whatsAppPhoneNumber = product === 'localdelivery' ? orderData.senderPhoneNumber : orderData.receiverPhoneNumber;
+                const whatsAppName = product === 'localdelivery' ? orderData.senderName : orderData.receiverName;
+                await sendWhatsAppMessage(whatsAppPhoneNumber, whatsAppName, trackingNumber, product);
                 await notifyTeams(orderData, trackingNumber);
                 // JPMC's own Excel append was removed 2026-09-08 - JPMC has fully
                 // cut over to gorushapp's /jpmc-portal, so new orders no longer
