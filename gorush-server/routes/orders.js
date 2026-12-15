@@ -1,6 +1,5 @@
 const express = require('express');
 const router = express.Router();
-const jwt = require('jsonwebtoken');
 const users = require('../lib/postgresUsers');
 const { findAllHolidays } = require('../lib/postgresPricingHoliday');
 const { optionalAuth, requireAuth } = require('../middleware/auth');
@@ -18,6 +17,7 @@ const { sendOrderAlert } = require('../lib/mailer');
 const { appendCbslManifestRows } = require('../lib/msGraphExcel');
 const { sendWhatsAppMessage } = require('../lib/whatsapp');
 const { determineArea } = require('../lib/area');
+const { verifyTurnstileToken } = require('../lib/turnstile');
 const { notifyTeams } = require('../lib/teamsNotify');
 const { getDistrictLabel, extractBaseJobMethod, formatJobMethod } = require('../lib/jobMethodFormat');
 const { normalizePhoneNumber } = require('../lib/phoneNumber');
@@ -149,8 +149,6 @@ function buildOrderAlertEmail(reason, orderData, trackingNumber) {
         `,
     };
 }
-const CAPTCHA_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O/1/I
-
 // deliveryTypeCode is abbreviated for storage; the original human-readable charge code
 // (e.g. "Standard", "Self Collect") is kept separately as jobMethod. Anything not in this
 // map (e.g. "Drop off") defaults to STD.
@@ -172,20 +170,6 @@ const APPOINTMENT_DISTRICT_TO_SEND_ORDER_TO = {
     'Belait': 'SSBH',
 };
 
-function generateCaptchaCode() {
-    let code = '';
-    for (let i = 0; i < 5; i++) {
-        code += CAPTCHA_CHARS[Math.floor(Math.random() * CAPTCHA_CHARS.length)];
-    }
-    return code;
-}
-
-router.get('/captcha', (req, res) => {
-    const code = generateCaptchaCode();
-    const token = jwt.sign({ code }, process.env.JWT_SECRET, { expiresIn: '10m' });
-    res.status(200).json({ code, token });
-});
-
 router.post('/', optionalAuth, async (req, res) => {
     try {
         const {
@@ -198,7 +182,7 @@ router.post('/', optionalAuth, async (req, res) => {
             ldPickupOrDelivery, itemContains, ldProductType, ldProductWeight, billTo,
             pickupDate, pickupAddress,
             shipmentMethod, parcelTrackingNum, supplierName, items,
-            agreedTerms, captchaToken, captchaAnswer, orderOrigin,
+            agreedTerms, captchaToken, orderOrigin,
         } = req.body;
         // Normalized before validation/storage - see lib/phoneNumber.js for why
         // this can't be trusted to the client alone.
@@ -245,18 +229,11 @@ router.post('/', optionalAuth, async (req, res) => {
         if (agreedTerms !== true) {
             return res.status(400).json({ error: "You must agree to the Terms & Conditions." });
         }
-        if (!captchaToken || !captchaAnswer) {
+        if (!captchaToken) {
             return res.status(400).json({ error: "Please complete the captcha." });
         }
-
-        let decodedCaptcha;
-        try {
-            decodedCaptcha = jwt.verify(captchaToken, process.env.JWT_SECRET);
-        } catch (err) {
-            return res.status(400).json({ error: "Captcha expired or invalid — please try again." });
-        }
-        if (decodedCaptcha.code.toUpperCase() !== String(captchaAnswer).trim().toUpperCase()) {
-            return res.status(400).json({ error: "Captcha answer did not match." });
+        if (!(await verifyTurnstileToken(captchaToken, req.ip))) {
+            return res.status(400).json({ error: "Captcha verification failed — please try again." });
         }
 
         if (product === 'localdelivery') {

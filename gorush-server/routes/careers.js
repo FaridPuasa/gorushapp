@@ -1,6 +1,5 @@
 const express = require('express');
 const router = express.Router();
-const jwt = require('jsonwebtoken');
 const { findVacancyById } = require('../lib/postgresContent');
 const { optionalAuth } = require('../middleware/auth');
 const { isVacancyCurrentlyOpen } = require('../lib/vacancies');
@@ -10,15 +9,7 @@ const { notifyTeamsJobApplication } = require('../lib/teamsNotify');
 const { uploadJobApplicationDoc } = require('../lib/jobApplicationDocsStorage');
 const { normalizePhoneNumber } = require('../lib/phoneNumber');
 const { formatBruneiISO } = require('../lib/bruneiTime');
-
-const CAPTCHA_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O/1/I
-function generateCaptchaCode() {
-    let code = '';
-    for (let i = 0; i < 5; i++) {
-        code += CAPTCHA_CHARS[Math.floor(Math.random() * CAPTCHA_CHARS.length)];
-    }
-    return code;
-}
+const { verifyTurnstileToken } = require('../lib/turnstile');
 
 // Same simple <p>-per-field style as routes/orders.js's buildOrderAlertEmail.
 function buildJobApplicationEmailHtml(a) {
@@ -51,12 +42,6 @@ function buildJobApplicationEmailHtml(a) {
     `;
 }
 
-router.get('/captcha', (req, res) => {
-    const code = generateCaptchaCode();
-    const token = jwt.sign({ code }, process.env.JWT_SECRET, { expiresIn: '10m' });
-    res.status(200).json({ code, token });
-});
-
 // Which extra questions/uploads each applicationType requires — mirrors
 // getApplicationTypeConfig() in the client's lib/careersOptions.js, so a request that
 // bypasses the client form still gets the same validation.
@@ -77,22 +62,16 @@ router.post('/apply', optionalAuth, async (req, res) => {
             email,
             highestAchievement, partTimeDuration, carOwn, deliverBefore, experienceDelivery, parcelNum, driveManual,
             icFront, resumeCv, drivingLicenseFront, drivingLicenseBack,
-            captchaToken, captchaAnswer,
+            captchaToken,
         } = req.body;
         const phonenum = normalizePhoneNumber(req.body.phonenum);
         const addphonenum = normalizePhoneNumber(req.body.addphonenum);
 
-        if (!captchaToken || !captchaAnswer) {
+        if (!captchaToken) {
             return res.status(400).json({ error: "Please complete the captcha." });
         }
-        let decodedCaptcha;
-        try {
-            decodedCaptcha = jwt.verify(captchaToken, process.env.JWT_SECRET);
-        } catch (err) {
-            return res.status(400).json({ error: "Captcha expired or invalid — please try again." });
-        }
-        if (decodedCaptcha.code.toUpperCase() !== String(captchaAnswer).trim().toUpperCase()) {
-            return res.status(400).json({ error: "Captcha answer did not match." });
+        if (!(await verifyTurnstileToken(captchaToken, req.ip))) {
+            return res.status(400).json({ error: "Captcha verification failed — please try again." });
         }
 
         if (!vacancyId || !/^\d+$/.test(String(vacancyId))) {

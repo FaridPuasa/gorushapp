@@ -20,7 +20,7 @@ import PhcFields from '../components/order/PhcFields';
 import LocalDeliveryFields from '../components/order/LocalDeliveryFields';
 import CrossBorderFields from '../components/order/CrossBorderFields';
 import ChargesAndPayment from '../components/order/ChargesAndPayment';
-import Captcha from '../components/order/Captcha';
+import Turnstile from '../components/order/Turnstile';
 import TermsCheckbox from '../components/order/TermsCheckbox';
 import OrderSummary from '../components/order/OrderSummary';
 import PaymentScreenshotUpload from '../components/PaymentScreenshotUpload';
@@ -139,7 +139,6 @@ export default function Order() {
   const [cbslItems, setCbslItems] = useState([emptyCbslItem()]);
   const [agreedTerms, setAgreedTerms] = useState(false);
   const [captchaToken, setCaptchaToken] = useState('');
-  const [captchaAnswer, setCaptchaAnswer] = useState('');
   const [errors, setErrors] = useState({});
   const [focusedField, setFocusedField] = useState(null);
   const scrollRef = useRef(null);
@@ -372,7 +371,7 @@ export default function Order() {
   const handleSubmit = async () => {
     if (submitting) return;
     if (!agreedTerms) { setStatusMessage({ type: 'error', text: t('order.agreeTermsRequired') }); return; }
-    if (!captchaAnswer.trim()) { setStatusMessage({ type: 'error', text: t('order.completeCaptcha') }); return; }
+    if (!captchaToken) { setStatusMessage({ type: 'error', text: t('order.completeCaptcha') }); return; }
 
     setSubmitting(true);
     setStatusMessage(null);
@@ -430,7 +429,6 @@ export default function Order() {
           : undefined,
         agreedTerms,
         captchaToken,
-        captchaAnswer,
         orderOrigin: Platform.OS === 'web' ? 'Website' : 'Phone',
       };
 
@@ -475,7 +473,6 @@ export default function Order() {
     setCbslItems([emptyCbslItem()]);
     setAgreedTerms(false);
     setCaptchaToken('');
-    setCaptchaAnswer('');
     setErrors({});
     setStatusMessage(null);
     setPlacedOrder(null);
@@ -639,13 +636,7 @@ export default function Order() {
           <OrderSummary form={{ product, party, receiver, identity, cbslItems, ...details, pricingDistrict }} />
 
           <TermsCheckbox agreed={agreedTerms} onToggle={() => setAgreedTerms((v) => !v)} />
-          <Captcha
-            answer={captchaAnswer}
-            onAnswerChange={setCaptchaAnswer}
-            onTokenChange={setCaptchaToken}
-            focusedField={focusedField}
-            setFocusedField={setFocusedField}
-          />
+          <Turnstile onTokenChange={setCaptchaToken} />
 
           {(() => {
             const productCode = PRODUCT_CODES[product];
@@ -682,9 +673,9 @@ export default function Order() {
 
           <AnimatedPressable
             scaleTo={1.03}
-            style={[formStyles.buttonAccent, (submitting || !agreedTerms || !captchaAnswer.trim()) && formStyles.buttonDisabled]}
+            style={[formStyles.buttonAccent, (submitting || !agreedTerms || !captchaToken) && formStyles.buttonDisabled]}
             onPress={handleSubmit}
-            disabled={submitting || !agreedTerms || !captchaAnswer.trim()}
+            disabled={submitting || !agreedTerms || !captchaToken}
           >
             {submitting ? (
               <View style={formStyles.buttonRow}>

@@ -110,6 +110,10 @@
         to { transform: rotate(360deg); }
       }
     </style>
+    <!-- Cloudflare Turnstile - loaded once here rather than per-mount in
+         components/order/Turnstile.js, so repeated form visits (order form,
+         careers) don't each inject their own <script> tag. -->
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-10LQXBS0FF"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
