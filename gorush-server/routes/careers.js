@@ -10,6 +10,7 @@ const { uploadJobApplicationDoc } = require('../lib/jobApplicationDocsStorage');
 const { normalizePhoneNumber } = require('../lib/phoneNumber');
 const { formatBruneiISO } = require('../lib/bruneiTime');
 const { verifyTurnstileToken } = require('../lib/turnstile');
+const { generateFallbackCaptcha, verifyFallbackCaptcha } = require('../lib/fallbackCaptcha');
 
 // Same simple <p>-per-field style as routes/orders.js's buildOrderAlertEmail.
 function buildJobApplicationEmailHtml(a) {
@@ -53,6 +54,13 @@ const APPLICATION_TYPE_RULES = {
     General: { needsPartTime: false, needsCarOwn: false, needsDeliverBefore: false, needsDriveManual: false, needsLicense: false },
 };
 
+// Fallback-only - components/order/Turnstile.js requests this when
+// Turnstile itself can't be reached, and never otherwise.
+router.get('/captcha', (req, res) => {
+    const { code, token } = generateFallbackCaptcha();
+    res.status(200).json({ code, token });
+});
+
 router.post('/apply', optionalAuth, async (req, res) => {
     try {
         const {
@@ -62,7 +70,7 @@ router.post('/apply', optionalAuth, async (req, res) => {
             email,
             highestAchievement, partTimeDuration, carOwn, deliverBefore, experienceDelivery, parcelNum, driveManual,
             icFront, resumeCv, drivingLicenseFront, drivingLicenseBack,
-            captchaToken,
+            captchaToken, captchaAnswer,
         } = req.body;
         const phonenum = normalizePhoneNumber(req.body.phonenum);
         const addphonenum = normalizePhoneNumber(req.body.addphonenum);
@@ -70,7 +78,12 @@ router.post('/apply', optionalAuth, async (req, res) => {
         if (!captchaToken) {
             return res.status(400).json({ error: "Please complete the captcha." });
         }
-        if (!(await verifyTurnstileToken(captchaToken, req.ip))) {
+        // captchaAnswer is only present when the client fell back to the retype-the-code
+        // challenge (components/order/Turnstile.js) because Turnstile itself didn't load.
+        const captchaOk = captchaAnswer
+            ? verifyFallbackCaptcha(captchaToken, captchaAnswer)
+            : await verifyTurnstileToken(captchaToken, req.ip);
+        if (!captchaOk) {
             return res.status(400).json({ error: "Captcha verification failed — please try again." });
         }
 

@@ -54,6 +54,9 @@ export default function Careers() {
   const [files, setFiles] = useState(emptyFiles());
   const [ack, setAck] = useState(false);
   const [captchaToken, setCaptchaToken] = useState('');
+  const [captchaAnswer, setCaptchaAnswer] = useState('');
+  const [captchaReady, setCaptchaReady] = useState(false);
+  const handleCaptchaChange = (v) => { setCaptchaToken(v.captchaToken); setCaptchaAnswer(v.captchaAnswer); setCaptchaReady(v.ready); };
   const [errors, setErrors] = useState({});
   const [focusedField, setFocusedField] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -178,7 +181,7 @@ export default function Careers() {
   const handleSubmit = async () => {
     if (submitting) return;
     if (!ack) { setStatusMessage({ type: 'error', text: t('careers.acknowledgeRequired') }); return; }
-    if (!captchaToken) { setStatusMessage({ type: 'error', text: t('order.completeCaptcha') }); return; }
+    if (!captchaReady) { setStatusMessage({ type: 'error', text: t('order.completeCaptcha') }); return; }
 
     setSubmitting(true);
     setStatusMessage(null);
@@ -192,6 +195,7 @@ export default function Careers() {
         drivingLicenseFront: files.drivingLicenseFront,
         drivingLicenseBack: files.drivingLicenseBack,
         captchaToken,
+        captchaAnswer,
       }, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
@@ -211,6 +215,8 @@ export default function Careers() {
     setFiles(emptyFiles());
     setAck(false);
     setCaptchaToken('');
+    setCaptchaAnswer('');
+    setCaptchaReady(false);
     setErrors({});
     setStatusMessage(null);
   };
@@ -278,12 +284,12 @@ export default function Careers() {
             </AnimatedPressable>
           </Card>
 
-          <Turnstile onTokenChange={setCaptchaToken} />
+          <Turnstile onVerificationChange={handleCaptchaChange} focusedField={focusedField} setFocusedField={setFocusedField} endpoint="/api/careers/captcha" />
 
           <AnimatedPressable
-            style={[formStyles.buttonAccent, (submitting || !ack || !captchaToken) && formStyles.buttonDisabled]}
+            style={[formStyles.buttonAccent, (submitting || !ack || !captchaReady) && formStyles.buttonDisabled]}
             onPress={handleSubmit}
-            disabled={submitting || !ack || !captchaToken}
+            disabled={submitting || !ack || !captchaReady}
             scaleTo={1.04}
           >
             {submitting ? (

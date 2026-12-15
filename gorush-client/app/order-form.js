@@ -139,6 +139,9 @@ export default function Order() {
   const [cbslItems, setCbslItems] = useState([emptyCbslItem()]);
   const [agreedTerms, setAgreedTerms] = useState(false);
   const [captchaToken, setCaptchaToken] = useState('');
+  const [captchaAnswer, setCaptchaAnswer] = useState('');
+  const [captchaReady, setCaptchaReady] = useState(false);
+  const handleCaptchaChange = (v) => { setCaptchaToken(v.captchaToken); setCaptchaAnswer(v.captchaAnswer); setCaptchaReady(v.ready); };
   const [errors, setErrors] = useState({});
   const [focusedField, setFocusedField] = useState(null);
   const scrollRef = useRef(null);
@@ -371,7 +374,7 @@ export default function Order() {
   const handleSubmit = async () => {
     if (submitting) return;
     if (!agreedTerms) { setStatusMessage({ type: 'error', text: t('order.agreeTermsRequired') }); return; }
-    if (!captchaToken) { setStatusMessage({ type: 'error', text: t('order.completeCaptcha') }); return; }
+    if (!captchaReady) { setStatusMessage({ type: 'error', text: t('order.completeCaptcha') }); return; }
 
     setSubmitting(true);
     setStatusMessage(null);
@@ -429,6 +432,7 @@ export default function Order() {
           : undefined,
         agreedTerms,
         captchaToken,
+        captchaAnswer,
         orderOrigin: Platform.OS === 'web' ? 'Website' : 'Phone',
       };
 
@@ -473,6 +477,8 @@ export default function Order() {
     setCbslItems([emptyCbslItem()]);
     setAgreedTerms(false);
     setCaptchaToken('');
+    setCaptchaAnswer('');
+    setCaptchaReady(false);
     setErrors({});
     setStatusMessage(null);
     setPlacedOrder(null);
@@ -636,7 +642,7 @@ export default function Order() {
           <OrderSummary form={{ product, party, receiver, identity, cbslItems, ...details, pricingDistrict }} />
 
           <TermsCheckbox agreed={agreedTerms} onToggle={() => setAgreedTerms((v) => !v)} />
-          <Turnstile onTokenChange={setCaptchaToken} />
+          <Turnstile onVerificationChange={handleCaptchaChange} focusedField={focusedField} setFocusedField={setFocusedField} />
 
           {(() => {
             const productCode = PRODUCT_CODES[product];
@@ -673,9 +679,9 @@ export default function Order() {
 
           <AnimatedPressable
             scaleTo={1.03}
-            style={[formStyles.buttonAccent, (submitting || !agreedTerms || !captchaToken) && formStyles.buttonDisabled]}
+            style={[formStyles.buttonAccent, (submitting || !agreedTerms || !captchaReady) && formStyles.buttonDisabled]}
             onPress={handleSubmit}
-            disabled={submitting || !agreedTerms || !captchaToken}
+            disabled={submitting || !agreedTerms || !captchaReady}
           >
             {submitting ? (
               <View style={formStyles.buttonRow}>
