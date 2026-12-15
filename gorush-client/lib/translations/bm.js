@@ -573,6 +573,7 @@ export default {
   },
   wargaEmasForm: {
     subtitle: 'Cara lebih mudah untuk warga emas membuat pesanan — pasukan khidmat pelanggan kami akan membantu memproses pesanan anda supaya anda tidak perlu mengisi butiran yang banyak.',
+    pricingNotice: 'Perkhidmatan ini membantu anda membuat pesanan secara percuma, tetapi penghantaran itu sendiri tidak percuma — caj penghantaran biasa tetap dikenakan. Pasukan kami akan menghubungi anda untuk mengesahkan harga sebelum pesanan anda diproses, atau membuat pesanan semula daripada pesanan lepas jika butirannya sama.',
     cardTitle: 'Butiran Warga Emas',
     icFront: 'Gambar Kad Pengenalan (Depan)',
     icBack: 'Gambar Kad Pengenalan (Belakang)',
@@ -583,7 +584,7 @@ export default {
     submit: 'Hantar',
     submitting: 'Menghantar...',
     submittedTitle: 'Permintaan Dihantar!',
-    submittedBody: 'Terima kasih — permintaan Warga Emas anda telah diterima. Pasukan kami akan menghubungi anda tidak lama lagi.',
+    submittedBody: 'Terima kasih — permintaan anda telah dihantar dan sedang menunggu pengesahan. Pasukan kami akan menghubungi anda tidak lama lagi. Harap maklum, caj penghantaran biasa tetap dikenakan.',
   },
   careers: {
     title: 'Kerjaya di Go Rush',

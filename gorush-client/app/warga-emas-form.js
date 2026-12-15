@@ -98,6 +98,10 @@ export default function WargaEmas() {
       <PageHeading>{t('nav.wargaEmas')}</PageHeading>
       <Text style={formStyles.subtitle}>{t('wargaEmasForm.subtitle')}</Text>
 
+      <View style={[formStyles.statusBanner, formStyles.statusSuccess]}>
+        <Text style={formStyles.statusTextSuccess}>💰  {t('wargaEmasForm.pricingNotice')}</Text>
+      </View>
+
       {statusMessage && (
         <View style={[formStyles.statusBanner, formStyles.statusErrorBanner]}>
           <Text style={formStyles.statusTextError}>⚠️  {statusMessage.text}</Text>

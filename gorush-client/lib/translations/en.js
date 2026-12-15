@@ -578,6 +578,7 @@ export default {
   },
   wargaEmasForm: {
     subtitle: 'A simpler way for senior citizens to order — our customer service team helps place your order so you don\'t have to fill in all the details yourself.',
+    pricingNotice: 'This is a free assistance service, not a free delivery — normal delivery charges still apply. Our team will contact you to confirm the price before placing your order, or simply reorder from a past order if the details are the same.',
     cardTitle: 'Warga Emas Details',
     icFront: 'IC Picture (Front)',
     icBack: 'IC Picture (Back)',
@@ -588,7 +589,7 @@ export default {
     submit: 'Submit',
     submitting: 'Submitting...',
     submittedTitle: 'Request Submitted!',
-    submittedBody: 'Thank you — your Warga Emas request has been received. Our team will contact you shortly.',
+    submittedBody: 'Thank you — your request has been submitted and is awaiting confirmation. Our team will contact you shortly. Note that normal delivery charges still apply.',
   },
   careers: {
     title: 'Careers at Go Rush',
