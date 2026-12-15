@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Text, View, Platform } from 'react-native';
+import { Text, View, Platform, StyleSheet } from 'react-native';
 import { Field } from '../../lib/formPrimitives';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -69,8 +69,14 @@ export default function Turnstile({ onTokenChange, error }) {
 
   return (
     <Field label={t('order.captcha')} required error={error}>
-      <View ref={containerRef} nativeID="turnstile-widget" />
+      <View style={styles.container}>
+        <View ref={containerRef} nativeID="turnstile-widget" />
+      </View>
       {status === 'error' ? <Text>{t('order.captchaLoadError')}</Text> : null}
     </Field>
   );
 }
+
+const styles = StyleSheet.create({
+  container: { alignItems: 'center' },
+});
