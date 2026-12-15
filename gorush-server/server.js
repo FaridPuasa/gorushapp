@@ -21,16 +21,20 @@ if (!process.env.DATABASE_URL || !process.env.DIRECT_URL) {
 // - script-src: Google Tag Manager's gtag.js, plus 'unsafe-inline' for index.html's own
 //   inline <script> blocks (GA init, service worker registration, PWA install listener) -
 //   there's no per-request templating here to stamp a nonce into that static file, so a
-//   nonce isn't an option without a bigger change.
+//   nonce isn't an option without a bigger change. Also challenges.cloudflare.com, which
+//   serves the Turnstile widget script (components/order/Turnstile.js) used on the order
+//   and careers forms.
 // - img-src: 'self'/data: (default) for same-origin assets and the base64 hero-slide images
 //   (lib/imageCompress.js stores those directly in Postgres), plus Supabase Storage, where
 //   POD photos/JPMC payment proofs/job application docs actually live (lib/podImageStorage.js
 //   and friends) - a wildcard since the exact project subdomain lives in an env var, not here.
 //   Also api.qrserver.com, which renders the QR code on the Get the App page
 //   (app/get-the-app.js's desktop view).
-// - connect-src: 'self' (default, same-origin API calls) plus GA's own ping/collect domains.
+// - connect-src: 'self' (default, same-origin API calls) plus GA's own ping/collect domains,
+//   plus challenges.cloudflare.com for the Turnstile widget's own verification requests.
 // - frame-src: the Google Maps embed on the Contact Us page (contactInfo.js's
-//   GOOGLE_MAPS_EMBED_URL).
+//   GOOGLE_MAPS_EMBED_URL), plus challenges.cloudflare.com - Turnstile's Managed/Interactive
+//   modes render their challenge in an iframe from that origin.
 // Cross-Origin-Resource-Policy left off - its default 'same-origin' would block the browser
 // from reading this API's responses in local dev, where gorush-client's own dev server (a
 // different host/port - see app.json's apiBaseUrl) calls it cross-origin; in production
@@ -38,10 +42,10 @@ if (!process.env.DATABASE_URL || !process.env.DIRECT_URL) {
 app.use(helmet({
   contentSecurityPolicy: {
     directives: {
-      scriptSrc: ["'self'", "'unsafe-inline'", 'https://www.googletagmanager.com'],
+      scriptSrc: ["'self'", "'unsafe-inline'", 'https://www.googletagmanager.com', 'https://challenges.cloudflare.com'],
       imgSrc: ["'self'", 'data:', 'https://*.supabase.co', 'https://api.qrserver.com'],
-      connectSrc: ["'self'", 'https://www.google-analytics.com', 'https://analytics.google.com', 'https://www.googletagmanager.com'],
-      frameSrc: ["'self'", 'https://www.google.com'],
+      connectSrc: ["'self'", 'https://www.google-analytics.com', 'https://analytics.google.com', 'https://www.googletagmanager.com', 'https://challenges.cloudflare.com'],
+      frameSrc: ["'self'", 'https://www.google.com', 'https://challenges.cloudflare.com'],
     },
   },
   crossOriginResourcePolicy: false,
