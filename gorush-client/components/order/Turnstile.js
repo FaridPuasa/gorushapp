@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Text, View, Platform, StyleSheet } from 'react-native';
 import { Field } from '../../lib/formPrimitives';
 import { useLanguage } from '../../context/LanguageContext';
+import { useTheme } from '../../context/ThemeContext';
 
 // Public site key - safe to ship in client code, Cloudflare pairs it with the
 // hostname allowlist configured on the widget, not with secrecy. The matching
@@ -9,18 +10,30 @@ import { useLanguage } from '../../context/LanguageContext';
 // actually checked against Cloudflare's siteverify endpoint on submit.
 const SITE_KEY = '0x4AAAAAAGwBQYvw5y43ZyUy';
 
+// How long to wait for Cloudflare's script before giving up and showing an
+// error instead of leaving the Submit button stuck disabled forever - covers
+// a slow/blocked network or a Cloudflare-side outage (rare, but it happens:
+// e.g. the Nov 2025 Bot Management outage took down Turnstile along with
+// much of the rest of Cloudflare's edge for several hours).
+const LOAD_TIMEOUT_MS = 10000;
+
 // public/index.html loads Cloudflare's script (async/defer) for every page,
 // so by the time any form mounts this, it just needs to wait for it to be
 // ready rather than injecting its own <script> tag.
 function waitForTurnstile() {
   if (window.turnstile) return Promise.resolve();
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const check = setInterval(() => {
       if (window.turnstile) {
         clearInterval(check);
+        clearTimeout(timeout);
         resolve();
       }
     }, 100);
+    const timeout = setTimeout(() => {
+      clearInterval(check);
+      reject(new Error('Turnstile script did not load in time'));
+    }, LOAD_TIMEOUT_MS);
   });
 }
 
@@ -30,6 +43,7 @@ function waitForTurnstile() {
 // siteverify endpoint before accepting a submission.
 export default function Turnstile({ onTokenChange, error }) {
   const { t } = useLanguage();
+  const { colors } = useTheme();
   const containerRef = useRef(null);
   const widgetIdRef = useRef(null);
   const [status, setStatus] = useState('loading');
@@ -69,10 +83,13 @@ export default function Turnstile({ onTokenChange, error }) {
 
   return (
     <Field label={t('order.captcha')} required error={error}>
-      <View style={styles.container}>
-        <View ref={containerRef} nativeID="turnstile-widget" />
-      </View>
-      {status === 'error' ? <Text>{t('order.captchaLoadError')}</Text> : null}
+      {status === 'error' ? (
+        <Text style={{ color: colors.error }}>{t('order.captchaLoadError')}</Text>
+      ) : (
+        <View style={styles.container}>
+          <View ref={containerRef} nativeID="turnstile-widget" />
+        </View>
+      )}
     </Field>
   );
 }
