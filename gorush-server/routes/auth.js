@@ -2,10 +2,14 @@ const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 const users = require('../lib/postgresUsers');
 const { requireAuth } = require('../middleware/auth');
 const { validateJpmcPatientNumber } = require('../lib/jpmcValidation');
 const { normalizePhoneNumber } = require('../lib/phoneNumber');
+const { sendPasswordResetEmail } = require('../lib/mailer');
+
+const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour
 
 function signToken(user) {
     return jwt.sign(
@@ -119,6 +123,60 @@ router.post('/login', async (req, res) => {
     } catch (err) {
         console.error(err.message);
         res.status(500).json({ error: "Internal server login error." });
+    }
+});
+
+router.post('/forgot-password', async (req, res) => {
+    try {
+        const { email } = req.body;
+        if (!email) {
+            return res.status(400).json({ error: "Email is required." });
+        }
+
+        const user = await users.findByEmail(email);
+        // Same response whether or not the account exists, so this endpoint
+        // can't be used to probe which emails are registered.
+        if (user) {
+            const rawToken = crypto.randomBytes(32).toString('hex');
+            const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+            await users.setPasswordResetToken(user._id, tokenHash, new Date(Date.now() + RESET_TOKEN_TTL_MS));
+
+            // Client and API share an origin in production (see server.js), so
+            // the request's own host always points at the right place to build
+            // the reset link from, in every environment.
+            const origin = `${req.protocol}://${req.get('host')}`;
+            await sendPasswordResetEmail({ to: user.email, resetUrl: `${origin}/reset-password?token=${rawToken}` });
+        }
+
+        res.status(200).json({ message: "If an account exists for that email, a password reset link has been sent." });
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({ error: "Internal server error." });
+    }
+});
+
+router.post('/reset-password', async (req, res) => {
+    try {
+        const { token, password } = req.body;
+        if (!token || !password) {
+            return res.status(400).json({ error: "Token and new password are required." });
+        }
+
+        const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+        const user = await users.findByValidResetToken(tokenHash);
+        if (!user) {
+            return res.status(400).json({ error: "This reset link is invalid or has expired." });
+        }
+
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(password, salt);
+        await users.updatePassword(user._id, hashedPassword);
+        await users.clearPasswordResetToken(user._id);
+
+        res.status(200).json({ message: "Password reset successfully. You can now log in." });
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({ error: "Internal server error." });
     }
 });
 

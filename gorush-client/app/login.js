@@ -105,6 +105,10 @@ export default function Login() {
               </AnimatedPressable>
             </View>
           </Field>
+
+          <AnimatedPressable scaleTo={1.04} style={{ alignSelf: 'flex-end', marginTop: 4 }} onPress={() => router.push('/forgot-password')}>
+            <Text style={{ color: colors.primary, fontWeight: '700', fontSize: scaleFont(13) }}>{t('auth.login.forgotPasswordLink')}</Text>
+          </AnimatedPressable>
         </Card>
 
         <AnimatedPressable

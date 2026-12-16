@@ -92,10 +92,35 @@ async function sendJobApplicationAlert({ subject, html, attachments }) {
     }
 }
 
+// Sent straight to the account holder (not a fixed alert list), same
+// fire-and-forget tolerance as the other senders above - routes/auth.js
+// always returns a generic success response regardless of this outcome, so
+// a failed send here doesn't leak whether the email was registered.
+async function sendPasswordResetEmail({ to, resetUrl }) {
+    try {
+        const info = await transporter.sendMail({
+            from: `"Go Rush" <${process.env.EMAIL_USER || 'it.support@globex.com.bn'}>`,
+            to,
+            subject: 'Reset your Go Rush password',
+            html: `
+                <p>We received a request to reset the password for your Go Rush account.</p>
+                <p><a href="${resetUrl}">Click here to choose a new password</a></p>
+                <p>This link expires in 1 hour. If you didn't request this, you can safely ignore this email.</p>
+            `,
+        });
+        console.log(`✅ Password reset email sent: ${info.messageId}`);
+        return true;
+    } catch (err) {
+        console.error('❌ Password reset email failed:', err.message);
+        return false;
+    }
+}
+
 module.exports = {
     sendOrderAlert,
     ORDER_ALERT_RECIPIENTS,
     sendJobApplicationAlert,
     dataUriToAttachment,
     CAREERS_ALERT_RECIPIENTS,
+    sendPasswordResetEmail,
 };

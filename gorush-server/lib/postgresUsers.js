@@ -98,6 +98,22 @@ async function updatePassword(id, password) {
     await prisma.user.update({ where: { id: BigInt(id) }, data: { password } });
 }
 
+// Forgot-password flow - tokenHash is the sha256 hash of the raw token
+// emailed to the user (see routes/auth.js), never the raw token itself.
+async function setPasswordResetToken(id, tokenHash, expires) {
+    await prisma.user.update({ where: { id: BigInt(id) }, data: { resetPasswordToken: tokenHash, resetPasswordExpires: expires } });
+}
+async function findByValidResetToken(tokenHash) {
+    const row = await prisma.user.findFirst({
+        where: { resetPasswordToken: tokenHash, resetPasswordExpires: { gt: new Date() } },
+        include: USER_INCLUDE,
+    });
+    return row ? toLegacyUser(row) : null;
+}
+async function clearPasswordResetToken(id) {
+    await prisma.user.update({ where: { id: BigInt(id) }, data: { resetPasswordToken: null, resetPasswordExpires: null } });
+}
+
 // Every logged-in user's "own identity numbers" set (routes/orders.js's
 // GET /mine) - IC/passport/BruHIMS/patient numbers across every saved
 // personal-details entry, not just the default one.
@@ -189,5 +205,6 @@ const userdetails = makeChildHelpers(prisma.userDetail, toLegacyDetail);
 
 module.exports = {
     findByEmail, findByEmailExcludingId, findById, createUser, updateEmail, updatePassword, findIdentityValues,
+    setPasswordResetToken, findByValidResetToken, clearPasswordResetToken,
     addresses, phonenumbers, additionalPhonenumbers, userdetails,
 };
