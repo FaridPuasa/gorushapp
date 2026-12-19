@@ -222,7 +222,7 @@ export default {
       q6: 'Saya tersalah membuat tempahan dua kali, adakah cara untuk membuat pembatalan?',
       a6: 'Ya, anda boleh menghubungi wakil khidmat pelanggan kami di +6732332065 berkenaan tempahan berganda tersebut.',
       q7: 'Bagaimana saya membezakan antara penghantaran express dan immediate?',
-      a7: 'Kedua-dua jenis penghantaran Express dan Immediate hanya terpakai untuk daerah Brunei-Muara sahaja. Bagi Express, ETA adalah pada hari bekerja seterusnya selepas ubat dikeluarkan dari Farmasi. Bagi immediate, ETA adalah pada hari yang sama dan tempahan mesti dihantar sebelum 2 petang untuk MOH dan 11 pagi untuk JPMC.',
+      a7: 'Kedua-dua jenis penghantaran Express dan Immediate hanya terpakai untuk daerah Brunei-Muara sahaja. Bagi Express, ETA adalah pada hari bekerja seterusnya selepas ubat dikeluarkan dari Farmasi. Bagi immediate, ETA adalah pada hari yang sama dan tempahan mesti dihantar sebelum 2 petang untuk MOH (11 pagi pada hari Sabtu) dan 11 pagi untuk JPMC.',
       q8: 'Bolehkah saya membuat bayaran tunai semasa penghantaran tanpa sentuhan?',
       a8: 'Ya, tentu sekali! Anda boleh sediakan bakul atau kotak untuk penghantar kami meletakkan ubat anda serta menerima bayaran tunai.',
       q9: 'Saya ingin membuat bayaran melalui pindahan bank, bank apakah yang tersedia untuk saya membuat transaksi dalam talian?',

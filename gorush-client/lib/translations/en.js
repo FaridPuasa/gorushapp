@@ -222,7 +222,7 @@ export default {
       q6: 'I accidentally ordered twice, is there a way to make cancellation?',
       a6: 'Yes, you may contact our customer service representative at +6732332065 with regards to the double order.',
       q7: 'How do I differentiate between express and immediate delivery?',
-      a7: 'Both Express and Immediate types of delivery are only applicable for Brunei-Muara district only. For Express, the ETA is the next working day after medicine collected from Pharmacy. For immediate, the ETA is within same day and order must be submitted before 2pm for MOH and 11am for JPMC.',
+      a7: 'Both Express and Immediate types of delivery are only applicable for Brunei-Muara district only. For Express, the ETA is the next working day after medicine collected from Pharmacy. For immediate, the ETA is within same day and order must be submitted before 2pm for MOH (11am on Saturday) and 11am for JPMC.',
       q8: 'Can I make payment using cash upon contactless delivery?',
       a8: 'Yes, of course! You may prepare a basket or box for our dispatcher to place your medicine along with receiving the cash.',
       q9: 'I would like to make payment using bank transfer, may I know what banks are available for me to make online transaction?',

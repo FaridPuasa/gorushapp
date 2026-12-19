@@ -89,7 +89,7 @@ const RATE_SECTIONS = [
     ],
     notes: [
       'All orders will be processed before 10.30am daily except Friday, Sunday and Public Holiday. Any orders that go through after the stated time will be processed on the next working day.',
-      'Immediate Orders are available from 8am until 2pm everyday except for Friday and Sunday.',
+      'Immediate Orders are available from 8am until 2pm (8am until 11am on Saturday), except Friday and Sunday.',
       'Delivery duration will start after medicine is collected from Pharmacy.',
       'Paying Patient: 3% or $2 surcharge, whichever is higher.',
     ],

@@ -8,7 +8,9 @@ function isMohImmediateAvailable(d) {
   const day = d.getUTCDay(); // 0=Sun ... 6=Sat
   const minutes = d.getUTCHours() * 60 + d.getUTCMinutes();
   const allowedDays = [1, 2, 3, 4, 6]; // Mon, Tue, Wed, Thu, Sat
-  return allowedDays.includes(day) && minutes >= 8 * 60 && minutes < 14 * 60;
+  if (!allowedDays.includes(day) || minutes < 8 * 60) return false;
+  if (day === 6) return minutes < 11 * 60; // Saturday cutoff 11:00am
+  return minutes < 14 * 60; // Mon-Thu cutoff 2:00pm
 }
 
 function isJpmcImmediateAvailable(d) {
@@ -102,7 +104,7 @@ export function useHolidayDates() {
 
 const AVAILABILITY_NOTES = {
   pharmacymoh: {
-    Immediate: 'Mon, Tue, Wed, Thu & Sat, 8:00am–2:00pm',
+    Immediate: 'Mon, Tue, Wed & Thu, 8:00am–2:00pm; Sat, 8:00am–11:00am',
     Express: 'Sun–Thu (Thu until 10:30am)',
     'Self Collect': 'Sun–Thu (Thu until 10:30am)',
   },
