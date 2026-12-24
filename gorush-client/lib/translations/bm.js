@@ -146,6 +146,11 @@ export default {
   installBanner: {
     text: 'Dapatkan aplikasi Go Rush di telefon anda',
   },
+  holidayPopup: {
+    title: 'Pejabat Tutup Hari Ini',
+    message: 'Pejabat kami tutup hari ini kerana cuti umum. Pesanan dan penghantaran akan disambung semula pada hari bekerja seterusnya.',
+    messageWithLabel: 'Pejabat kami tutup hari ini sempena {holiday}. Pesanan dan penghantaran akan disambung semula pada hari bekerja seterusnya.',
+  },
   footer: {
     privacyPolicy: 'Dasar Privasi',
     bruneiTime: 'Waktu Brunei',

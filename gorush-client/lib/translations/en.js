@@ -146,6 +146,11 @@ export default {
   installBanner: {
     text: 'Get the Go Rush app on your phone',
   },
+  holidayPopup: {
+    title: 'Office Closed Today',
+    message: 'Our office is closed today due to a public holiday. Orders and deliveries will resume on the next working day.',
+    messageWithLabel: 'Our office is closed today for {holiday}. Orders and deliveries will resume on the next working day.',
+  },
   footer: {
     privacyPolicy: 'Privacy Policy',
     bruneiTime: 'Brunei time',
