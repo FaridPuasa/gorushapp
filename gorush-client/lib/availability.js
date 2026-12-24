@@ -60,16 +60,29 @@ function isBlockedTwoDaysBefore(nowMs, holidayMs) {
   return nowMs >= blockStart && nowMs <= blockEnd;
 }
 
+// Immediate orders are blocked on the holiday itself, plus — since Immediate doesn't run on
+// Fridays or Sundays anyway — on the adjacent working day that would otherwise follow one of
+// those closed days: a Friday holiday also blocks Saturday, and a Sunday holiday also blocks
+// Monday.
+function isImmediateHolidayBlock(nowMs, holidayMs) {
+  if (isBlockedSameDay(nowMs, holidayMs)) return true;
+  const holidayDay = new Date(holidayMs).getUTCDay();
+  if (holidayDay === 5 || holidayDay === 0) {
+    return isBlockedSameDay(nowMs, holidayMs + ONE_DAY_MS);
+  }
+  return false;
+}
+
 // Per-product, per-charge-code rules. Anything not listed here (e.g. Standard, Drop off,
 // PHC's Standard) has no day/time or holiday restriction.
 const RULES = {
   pharmacymoh: {
-    Immediate: { available: isMohImmediateAvailable, holidayBlock: isBlockedSameDay },
+    Immediate: { available: isMohImmediateAvailable, holidayBlock: isImmediateHolidayBlock },
     Express: { available: isExpressOrSelfCollectAvailable, holidayBlock: isBlockedTwoDaysBefore },
     'Self Collect': { available: isExpressOrSelfCollectAvailable, holidayBlock: isBlockedTwoDaysBefore },
   },
   pharmacyjpmc: {
-    Immediate: { available: isJpmcImmediateAvailable, holidayBlock: isBlockedSameDay },
+    Immediate: { available: isJpmcImmediateAvailable, holidayBlock: isImmediateHolidayBlock },
     Express: { available: isExpressOrSelfCollectAvailable, holidayBlock: isBlockedTwoDaysBefore },
     'Self Collect': { available: isExpressOrSelfCollectAvailable, holidayBlock: isBlockedTwoDaysBefore },
   },
