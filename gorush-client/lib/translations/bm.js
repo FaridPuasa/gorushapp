@@ -500,6 +500,7 @@ export default {
     selectChargesHint: 'Pilih daerah di atas untuk melihat caj yang tersedia',
     selectChargesPlaceholder: 'Pilih caj...',
     closedNow: 'ditutup sekarang',
+    closedHoliday: 'ditutup kerana cuti umum',
     standardTimelineNoteTitle: 'Tempoh Pemprosesan & Penghantaran',
     standardTimelineNote: 'Tempahan yang dibuat selepas jam 10.30 pagi hari ini akan diproses dan disediakan oleh farmasi pada hari bekerja berikutnya. Dihantar dalam masa 2–3 hari bekerja selepas ubat diambil dari farmasi.',
     standardTimelineNoteSunday: 'Tempahan yang dibuat hari ini akan diproses dan disediakan oleh farmasi pada hari bekerja berikutnya. Dihantar dalam masa 2–3 hari bekerja selepas ubat diambil dari farmasi.',

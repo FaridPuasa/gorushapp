@@ -8,7 +8,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useFontScale } from '../context/FontScaleContext';
 import { getChargeOptions, formatChargeLabel, computeWeightSurcharge, computeTotalPrice, formatPrice, usePricingRules } from '../lib/pricing';
-import { isChargeCurrentlyAvailable, getAvailabilityNote, useHolidayDates } from '../lib/availability';
+import { isChargeCurrentlyAvailable, getChargeUnavailableReason, getAvailabilityNote, useHolidayDates } from '../lib/availability';
 
 const DISTRICT_ITEMS = [
   { value: 'Brunei', labelKey: 'address.districtBrunei' },
@@ -81,8 +81,13 @@ export default function Calculator() {
               <Picker.Item label={t('order.selectChargesPlaceholder')} value="" />
               {options.map((o) => {
                 const available = isChargeCurrentlyAvailable('localdelivery', o.code, holidayDates);
+                const reason = available ? null : getChargeUnavailableReason('localdelivery', o.code, holidayDates);
                 const note = getAvailabilityNote('localdelivery', o.code);
-                const label = available ? formatChargeLabel(o) : `${formatChargeLabel(o)} — ${t('order.closedNow')} (${note})`;
+                const label = available
+                  ? formatChargeLabel(o)
+                  : reason === 'holiday'
+                    ? `${formatChargeLabel(o)} — ${t('order.closedHoliday')}`
+                    : `${formatChargeLabel(o)} — ${t('order.closedNow')} (${note})`;
                 return <Picker.Item key={`${o.code}-${o.price}`} label={label} value={o.code} enabled={available} />;
               })}
             </Picker>

@@ -503,6 +503,7 @@ export default {
     selectChargesHint: 'Select a district above to see available charges',
     selectChargesPlaceholder: 'Select charges...',
     closedNow: 'closed now',
+    closedHoliday: 'closed for public holiday',
     standardTimelineNoteTitle: 'Processing & Delivery Timeline',
     standardTimelineNote: 'Orders placed after 10:30am today will be processed and prepared by the pharmacy the next working day. Delivered 2–3 working days after the medicine is collected from the pharmacy.',
     standardTimelineNoteSunday: 'Orders placed today will be processed and prepared by the pharmacy the next working day. Delivered 2–3 working days after the medicine is collected from the pharmacy.',

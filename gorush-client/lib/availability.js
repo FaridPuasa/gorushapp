@@ -90,6 +90,21 @@ export function isChargeCurrentlyAvailable(product, code, holidayDates = []) {
   return !holidayDates.some((dateStr) => rule.holidayBlock(nowMs, holidayMidnightMs(dateStr)));
 }
 
+// For the UI only: tells a schedule closure (outside allowed day/time) apart from a holiday
+// closure, so the picker can show "closed for public holiday" instead of the generic note.
+// Returns null when the charge is currently available.
+export function getChargeUnavailableReason(product, code, holidayDates = []) {
+  const rule = RULES[product]?.[code];
+  if (!rule) return null;
+
+  const now = getBruneiNow();
+  if (!rule.available(now)) return 'schedule';
+
+  const nowMs = now.getTime();
+  const blockedByHoliday = holidayDates.some((dateStr) => rule.holidayBlock(nowMs, holidayMidnightMs(dateStr)));
+  return blockedByHoliday ? 'holiday' : null;
+}
+
 // Fetched once per mount — the charge picker needs this list to grey out options
 // consistently with what the server will actually accept when the order is submitted.
 export function useHolidayDates() {
