@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, Platform, ActivityIndicator } from 'react-native';
-import { Picker } from '@react-native-picker/picker';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Card, Field, useFormStyles, makeInputStyle, makeFocusHandlers, SaveCancelRow, DeleteConfirm, useFieldFocus } from '../../lib/formPrimitives';
 import { formatICNumber, formatBruHims, dmyToIso, dmyToDate, formatJpmcPatientNumber, isValidJpmcPatientNumber } from '../../lib/validators';
@@ -14,7 +13,7 @@ import { useTheme } from '../../context/ThemeContext';
 function emptyDetails() {
   return {
     receivername: '', dateofbirth: '', idType: 'IC',
-    icnum: '', passportnum: '', bruhimsnum: '', appointmentdistrict: '',
+    icnum: '', passportnum: '', bruhimsnum: '',
     patientphcnum: '', patientjpmcnum: '', appointmentplace: '', payingpatient: '',
   };
 }
@@ -27,7 +26,6 @@ function toFormData(entry) {
     icnum: entry.icnum || '',
     passportnum: entry.passportnum || '',
     bruhimsnum: entry.bruhimsnum || '',
-    appointmentdistrict: entry.appointmentdistrict || '',
     patientphcnum: entry.patientphcnum || '',
     patientjpmcnum: entry.patientjpmcnum || '',
     appointmentplace: entry.appointmentplace || '',
@@ -171,18 +169,6 @@ function DetailsForm({ initial, onSave, onCancel, saving, scrollRef }) {
           onBlur={() => setFocusedField(null)}
           onChangeText={(v) => update('bruhimsnum', formatBruHims(v))}
         />
-      </Field>
-
-      <Field label={t('identity.mohAppointmentDistrict')}>
-        <View style={formStyles.pickerContainer}>
-          <Picker style={formStyles.pickerControl} selectedValue={data.appointmentdistrict} onValueChange={(v) => update('appointmentdistrict', v)}>
-            <Picker.Item label={t('common.notSet')} value="" />
-            <Picker.Item label={t('address.districtBrunei')} value="Brunei" />
-            <Picker.Item label={t('address.districtTutong')} value="Tutong" />
-            <Picker.Item label={t('address.districtTemburong')} value="Temburong" />
-            <Picker.Item label={t('address.districtBelait')} value="Belait" />
-          </Picker>
-        </View>
       </Field>
 
       <Field label={t('identity.phcPatientNo')}>

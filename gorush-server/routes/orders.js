@@ -40,24 +40,6 @@ const STATUS_FILTER_VALUES = [
 
 const PHARMACY_PRODUCTS = ['pharmacymoh', 'pharmacyjpmc', 'pharmacyphc'];
 
-// pharmacymoh is the only product with two separate districts - the delivery
-// address (address.district) and where the medicine is actually collected
-// (appointmentDistrict). Whichever of the two is NOT Brunei governs
-// pricing/charge availability, since that's the real logistics constraint
-// (e.g. same-day Express/Immediate requires the whole round trip - both the
-// collection AND the delivery - to stay within Brunei-Muara). Mirrors
-// gorush-client/app/order-form.js's resolveMohPricingDistrict() - this is
-// the authoritative server-side copy, since a stale/bypassed client must not
-// be able to get Brunei-only pricing validated/accepted for a non-Brunei
-// appointment. If both are set to different non-Brunei districts (rare),
-// appointmentDistrict wins - the actual medicine collection point most
-// directly determines feasible turnaround time.
-function resolveMohPricingDistrict(addressDistrict, appointmentDistrict) {
-    if (appointmentDistrict && appointmentDistrict !== 'Brunei') return appointmentDistrict;
-    if (addressDistrict && addressDistrict !== 'Brunei') return addressDistrict;
-    return 'Brunei';
-}
-
 // Which order alert email (if any) this order needs: moh/jpmc's "Immediate"
 // charge code, any phc order, "Self Collect" regardless of product (the 3
 // original Make.com-driven cases), or any localdelivery order (added
@@ -163,8 +145,10 @@ function mapDeliveryTypeCode(code) {
     return DELIVERY_TYPE_CODE_MAP[code] || 'STD';
 }
 
-// Which clinic/office a pharmacy order's paperwork gets routed to, by appointment district.
-const APPOINTMENT_DISTRICT_TO_SEND_ORDER_TO = {
+// Which clinic/office a pharmacy order's paperwork gets routed to, by the
+// customer's delivery address district (the appointment district dropdown
+// was removed from the order form - this now follows address.district).
+const ADDRESS_DISTRICT_TO_SEND_ORDER_TO = {
     'Brunei': 'OPD',
     'Temburong': 'OPD',
     'Tutong': 'PMMH',
@@ -286,9 +270,7 @@ router.post('/', optionalAuth, async (req, res) => {
             }
         }
 
-        const pricingDistrict = product === 'pharmacymoh'
-            ? resolveMohPricingDistrict(address.district, appointmentDistrict)
-            : address.district;
+        const pricingDistrict = address.district;
         const totalPriceValue = cbslSelfCollect ? 0 : await computeTotalPrice(product, pricingDistrict, deliveryTypeCode, weightValue);
         if (totalPriceValue == null) {
             return res.status(400).json({ error: "Selected charges are not valid for this district." });
@@ -375,7 +357,7 @@ router.post('/', optionalAuth, async (req, res) => {
             patientNumber,
             appointmentDistrict,
             appointmentPlace,
-            sendOrderTo: APPOINTMENT_DISTRICT_TO_SEND_ORDER_TO[appointmentDistrict],
+            sendOrderTo: ADDRESS_DISTRICT_TO_SEND_ORDER_TO[address.district],
             payingPatient,
             ldPickupOrDelivery,
             itemContains,

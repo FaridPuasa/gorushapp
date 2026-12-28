@@ -1,6 +1,5 @@
 import React from 'react';
 import { Text, TextInput, View } from 'react-native';
-import { Picker } from '@react-native-picker/picker';
 import { useFormStyles, Card, Field, InfoNotice, makeInputStyle, makeFocusHandlers } from '../../lib/formPrimitives';
 import { useLanguage } from '../../context/LanguageContext';
 import { useFontScale } from '../../context/FontScaleContext';
@@ -8,20 +7,12 @@ import { formatBruHims } from '../../lib/validators';
 import IdentityFields from './IdentityFields';
 import { AnimatedPressable } from '../../lib/animations';
 
-export default function MohFields({ values, onChange, errors = {}, focusedField, setFocusedField, viewOnlyIdentity = false, bruhimsSaved = false, payingPatientSaved = false, appointmentDistrictSaved = false, registerFieldRef }) {
+export default function MohFields({ values, onChange, errors = {}, focusedField, setFocusedField, viewOnlyIdentity = false, bruhimsSaved = false, payingPatientSaved = false, registerFieldRef }) {
   const { t } = useLanguage();
   const formStyles = useFormStyles();
   const { scaleFont } = useFontScale();
   const inputStyle = makeInputStyle(formStyles, focusedField, errors);
   const focusHandlers = makeFocusHandlers(setFocusedField);
-
-  const DISTRICT_ITEMS = [
-    { label: t('order.mohDistrictBrunei'), value: 'Brunei' },
-    { label: t('order.mohDistrictTutong'), value: 'Tutong' },
-    { label: t('order.mohDistrictTemburong'), value: 'Temburong' },
-    { label: t('order.mohDistrictBelait'), value: 'Belait' },
-  ];
-  const districtLabel = DISTRICT_ITEMS.find((d) => d.value === values.appointmentDistrict)?.label || values.appointmentDistrict;
 
   return (
     <Card icon="💊" title={t('order.mohDetails')}>
@@ -52,21 +43,6 @@ export default function MohFields({ values, onChange, errors = {}, focusedField,
         viewOnly={viewOnlyIdentity}
         registerFieldRef={registerFieldRef}
       />
-
-      {appointmentDistrictSaved ? (
-        <View style={{ marginBottom: 10 }}>
-          <Text style={formStyles.fieldLabel}>{t('order.appointmentDistrict')}</Text>
-          <Text style={{ fontSize: scaleFont(14), color: formStyles.subtitle.color }}>{districtLabel}</Text>
-        </View>
-      ) : (
-        <Field label={t('order.appointmentDistrict')} required fieldKey="appointmentDistrict" registerRef={registerFieldRef}>
-          <View style={formStyles.pickerContainer}>
-            <Picker style={formStyles.pickerControl} selectedValue={values.appointmentDistrict} onValueChange={(v) => onChange('appointmentDistrict', v)}>
-              {DISTRICT_ITEMS.map((d) => <Picker.Item key={d.value} label={d.label} value={d.value} />)}
-            </Picker>
-          </View>
-        </Field>
-      )}
 
       {payingPatientSaved ? (
         <View style={{ marginBottom: 10 }}>
