@@ -10,6 +10,8 @@ function isMohImmediateAvailable(d) {
   const allowedDays = [1, 2, 3, 4, 6]; // Mon, Tue, Wed, Thu, Sat
   if (!allowedDays.includes(day) || minutes < 8 * 60) return false;
   if (day === 6) return minutes < 11 * 60; // Saturday cutoff 11:00am
+  // One-off early close for New Year's Eve 2026 — cutoff 12:00pm instead of the usual 2:00pm.
+  if (d.getUTCFullYear() === 2026 && d.getUTCMonth() === 11 && d.getUTCDate() === 31) return minutes < 12 * 60;
   return minutes < 14 * 60; // Mon-Thu cutoff 2:00pm
 }
 
